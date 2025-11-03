@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<style>
+/* Disable text selection and long press */
+body, textarea, div, button{
+  -webkit-user-select:none;
+  -moz-user-select:none;
+  -ms-user-select:none;
+  user-select:none;
+  -webkit-touch-callout:none;
+}
+
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Segoe UI',sans-serif;height:100vh;background:#000;overflow:hidden;color:#fff;}
+
+/* FIRST PAGE */
+#firstPage{
+  width:100%;height:100vh;
+  background:linear-gradient(135deg,#001f3f 0%,#0a4d8c 25%,#1e7bbf 50%,#4a9fd8 75%,#87ceeb 100%);
+  display:flex;flex-direction:column;justify-content:center;align-items:center;position:relative;overflow:hidden;
+}
+#firstPage::before{
+  content:'';position:absolute;width:200%;height:200%;
+  background:radial-gradient(circle,rgba(135,206,235,0.2)0%,transparent 70%);
+  animation:rotate 20s linear infinite;
+}
+@keyframes rotate{0%{transform:rotate(0deg);}100%{transform:rotate(360deg);}}
+
+/* Start button */
+.startBtn{
+  z-index:10;padding:22px 70px;font-size:30px;font-weight:700;color:#fff;border:none;border-radius:24px;
+  background:linear-gradient(145deg,#003366,#007acc,#66ccff);cursor:pointer;text-transform:uppercase;letter-spacing:2px;
+  box-shadow:inset 2px 2px 8px rgba(255,255,255,0.12),inset -3px -3px 10px rgba(0,0,0,0.35),0 10px 40px rgba(0,150,255,.35);
+}
+.startBtn:hover{transform:translateY(-3px) scale(1.03);}
+
+/* Name Tag */
+#nameTag{font-size:26px;font-weight:800;margin-bottom:26px;text-shadow:0 0 18px rgba(0,195,255,0.6);}
+
+/* EDITOR PAGE */
+#secondPage{display:none;width:100%;height:100vh;flex-direction:column;background:#0a0a0a;}
+.header{padding:14px;text-align:center;background:linear-gradient(135deg,#001f3f,#1e7bbf);font-size:22px;font-weight:700;}
+.topHalf{width:100%;height:50vh;display:flex;justify-content:center;align-items:center;padding:12px;background:linear-gradient(135deg,#001f3f,#0a4d8c);}
+.codeBox{width:95%;height:90%;background:rgba(135,206,235,0.18);border-radius:18px;padding:16px;position:relative;box-shadow:0 0 50px rgba(135,206,235,0.35);animation:glowPulse 2.5s ease-in-out infinite;}
+@keyframes glowPulse{0%,100%{box-shadow:0 0 40px rgba(135,206,235,.4);}50%{box-shadow:0 0 80px rgba(135,206,235,.75);}}
+#codeInput{width:100%;height:100%;background:rgba(255,255,255,0.04);border:none;border-radius:12px;padding:14px;font-size:15px;color:#fff;font-family:'Courier New',monospace;outline:none;resize:none;}
+#codeInput::placeholder{color:rgba(255,255,255,0.45);}
+
+/* Bottom half / preview */
+.bottomHalf{width:100%;height:50vh;display:flex;flex-direction:column;justify-content:center;align-items:center;background:linear-gradient(135deg,#001f3f,#0a4d8c);position:relative;overflow:hidden;padding-bottom:12px;}
+.previewBox{width:95%;height:70%;border-radius:18px;display:flex;justify-content:center;align-items:center;position:relative;overflow:hidden;box-shadow:0 0 60px rgba(0,200,255,0.18);}
+.previewBox::before{content:'';position:absolute;inset:-4px;border-radius:18px;background:linear-gradient(45deg,#00ffff,#00c3ff,#0077ff,#0044aa);background-size:400% 400%;filter:blur(12px);animation:multiGlow 5s linear infinite;z-index:0;}
+@keyframes multiGlow{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+.playBtn{position:relative;z-index:2;font-size:120px;padding:30px 40px;border-radius:36px;background:linear-gradient(145deg,#002b5c,#005fa3,#33bfff);color:#fff;border:2px solid rgba(255,255,255,0.12);cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:inset 2px 2px 8px rgba(255,255,255,0.12),0 18px 50px rgba(0,140,255,0.25);}
+.playBtn:hover{transform:scale(1.06);}
+
+/* Ad placeholder */
+#adSpace{width:320px;height:50px;background:rgba(255,255,255,0.06);border:2px dashed rgba(255,255,255,0.08);border-radius:10px;margin-top:14px;display:flex;align-items:center;justify-content:center;color:#ccc;font-size:13px;}
+
+/* Top-right Back button */
+.backBtn{position:fixed;top:18px;right:18px;padding:12px 26px;background:#000;color:#fff;border:none;border-radius:28px;font-size:15px;cursor:pointer;z-index:10010;display:none;}
+/* Top-left Share button */
+.shareBtn{position:fixed;top:18px;left:18px;padding:12px 26px;background:linear-gradient(145deg,#005f00,#00a800,#00cc00);color:#fff;border:none;border-radius:28px;font-size:15px;cursor:pointer;z-index:10010;display:none;align-items:center;gap:10px;box-shadow:0 8px 30px rgba(0,0,0,0.5);}
+.shareBtn img{width:20px;height:20px;display:block;}
+
+/* Fullscreen preview */
+.fullscreenView{position:fixed;top:0;left:0;width:100%;height:100%;background:#fff;z-index:9999;display:none;}
+.fullscreenView iframe{width:100%;height:100%;border:none;background:#fff;}
+
+/* Share Page */
+#sharePage{position:fixed;inset:0;z-index:100000;display:none;justify-content:center;align-items:center;flex-direction:column;padding:20px;background:linear-gradient(135deg,#66ccff 0%,#0099ff 60%);animation:shareGlow 6s ease-in-out infinite;}
+@keyframes shareGlow{0%{filter:brightness(1);transform:translateY(0);}50%{filter:brightness(1.12);transform:translateY(-6px);}100%{filter:brightness(1);transform:translateY(0);}}
+#shareContent{max-width:920px;width:100%;background:linear-gradient(180deg,rgba(255,255,255,0.04),rgba(255,255,255,0.02));padding:28px;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,0.25);display:flex;flex-direction:column;align-items:center;gap:18px;}
+#shareTitle{color:#fff;font-family:'Poppins',sans-serif;font-weight:700;font-size:20px;text-align:center;line-height:1.5;text-shadow:0 6px 30px rgba(0,140,255,0.35);}
+#goBtn{background:linear-gradient(145deg,#007200,#00a019);color:#fff;border:none;padding:14px 28px;border-radius:12px;font-size:16px;cursor:pointer;font-weight:700;box-shadow:0 12px 40px rgba(0,100,0,0.35);}
+#goBtn:active{transform:translateY(1px);}
+#shareBack{background:transparent;border:2px solid rgba(255,255,255,0.18);color:#fff;padding:8px 14px;border-radius:10px;cursor:pointer;font-weight:600;font-size:14px;}
+
+/* Responsive */
+@media(max-width:768px){
+.startBtn{padding:18px 56px;font-size:22px;}
+#nameTag{font-size:21px;}
+.playBtn{font-size:90px;padding:22px;}
+#shareTitle{font-size:16px;}
+#shareContent{padding:18px;}
+.backBtn{right:12px;padding:10px 18px;}
+.shareBtn{left:12px;padding:10px 18px;}
+}
+</style>
+</head>
+<body>
+
+<!-- FIRST PAGE -->
+<div id="firstPage">
+  <div id="nameTag">ShahzaibGamers786</div>
+  <button class="startBtn" onclick="showSecondPage()">START</button>
+</div>
+
+<!-- SECOND PAGE -->
+<div id="secondPage">
+  <div class="header">Yahan Per Apna HTML Code Type Karo</div>
+  <div class="topHalf">
+    <div class="codeBox">
+      <textarea id="codeInput" placeholder="Apna HTML code yahan likhen..." spellcheck="false" autocomplete="off"></textarea>
+    </div>
+  </div>
+  <div class="bottomHalf">
+    <div class="previewBox">
+      <div class="playBtn" id="playBtn">▶️</div>
+    </div>
+    <!-- Ad inserted here -->
+    <div id="adSpace">
+      <script type="text/javascript">
+        atOptions = {
+          'key' : '39914772f61298372ff989a0738f9887',
+          'format' : 'iframe',
+          'height' : 50,
+          'width' : 320,
+          'params' : {}
+        };
+      </script>
+      <script type="text/javascript" src="//www.highperformanceformat.com/39914772f61298372ff989a0738f9887/invoke.js"></script>
+    </div>
+  </div>
+</div>
+
+<button class="backBtn" id="backBtn">Back</button>
+<button class="shareBtn" id="shareBtn"><img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg" alt="WA"> Share</button>
+
+<!-- Share Page -->
+<div id="sharePage">
+  <div id="shareContent">
+    <div id="shareTitle">
+      اپنا ایچ ٹی ایم ایل کوڈ واٹس ایپ پر شیئر کرو اور ہم اپ کے ایچ ٹی ایم ایل کوڈ کو ایپ میں کنورٹ کر دیں گے اور پھر اپ کے واٹس ایپ نمبر پر بھیج دیں گے۔
+    </div>
+    <div style="display:flex;gap:12px;align-items:center;justify-content:center;width:100%;">
+      <button id="goBtn">Go</button>
+      <button id="shareBack">Back to Preview</button>
+    </div>
+  </div>
+</div>
+
+<!-- Fullscreen preview -->
+<div id="fullscreenView" class="fullscreenView">
+  <iframe id="outputFrame" sandbox="allow-scripts allow-forms allow-popups"></iframe>
+</div>
+
+<script>
+const STORAGE_KEY = 'sg786_saved_html_v1';
+const firstPage = document.getElementById('firstPage');
+const secondPage = document.getElementById('secondPage');
+const codeInput = document.getElementById('codeInput');
+const playBtn = document.getElementById('playBtn');
+const fullscreenView = document.getElementById('fullscreenView');
+const outputFrame = document.getElementById('outputFrame');
+const backBtn = document.getElementById('backBtn');
+const shareBtn = document.getElementById('shareBtn');
+const sharePage = document.getElementById('sharePage');
+const goBtn = document.getElementById('goBtn');
+const shareBack = document.getElementById('shareBack');
+
+const RAW_PHONE = '03231631723';
+function toInternational(n){
+  const cleaned = n.replace(/\D/g,'');
+  if(cleaned.startsWith('0')) return '92' + cleaned.slice(1);
+  if(cleaned.startsWith('+')) return cleaned.slice(1);
+  return cleaned;
+}
+const TARGET_PHONE = toInternational(RAW_PHONE);
+
+function debounce(fn, wait){let t;return function(...args){clearTimeout(t);t=setTimeout(()=>fn.apply(this,args),wait);};}
+
+function saveCode(){try{localStorage.setItem(STORAGE_KEY, codeInput.value||'');}catch(e){}}
+function loadCode(){try{const v=localStorage.getItem(STORAGE_KEY);if(v!==null) codeInput.value=v;}catch(e){}}
+
+function showSecondPage(){firstPage.style.display='none';secondPage.style.display='flex';loadCode();setTimeout(()=>codeInput.focus(),120);}
+function wrapIfNeeded(userCode){if(!userCode||!userCode.trim())return"<!doctype html><html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'></head><body style='margin:0;background:#fff;'></body></html>";const lower=userCode.trim().toLowerCase();if(lower.includes('<html')||lower.includes('<!doctype')||lower.includes('<head'))return userCode;return`<!doctype html><html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'></head><body>${userCode}</body></html>`;}
+
+function showPreview(){saveCode();const userHtml=wrapIfNeeded(codeInput.value||'');fullscreenView.style.display='block';fullscreenView.setAttribute('aria-hidden','false');backBtn.style.display='block';shareBtn.style.display='flex';try{const doc=outputFrame.contentDocument||outputFrame.contentWindow.document;doc.open();doc.write(userHtml);doc.close();}catch(e){try{outputFrame.srcdoc=userHtml;}catch(err){}}document.body.style.overflow='hidden';}
+
+function closePreview(){fullscreenView.style.display='none';fullscreenView.setAttribute('aria-hidden','true');backBtn.style.display='none';shareBtn.style.display='none';try{const doc=outputFrame.contentDocument||outputFrame.contentWindow.document;doc.open();doc.write('');doc.close();}catch(e){try{outputFrame.removeAttribute('srcdoc');}catch(err){}}document.body.style.overflow='';codeInput.focus();}
+
+function openSharePage(){sharePage.style.display='flex';sharePage.setAttribute('aria-hidden','false');fullscreenView.style.display='none';backBtn.style.display='none';shareBtn.style.display='none';}
+function closeSharePage(){sharePage.style.display='none';sharePage.setAttribute('aria-hidden','true');const html=wrapIfNeeded(codeInput.value||'');try{const doc=outputFrame.contentDocument||outputFrame.contentWindow.document;doc.open();doc.write(html);doc.close();fullscreenView.style.display='block';backBtn.style.display='block';shareBtn.style.display='flex';}catch(e){try{outputFrame.srcdoc=html;fullscreenView.style.display='block';backBtn.style.display='block';shareBtn.style.display='flex';}catch(err){}}}
+
+function openWhatsAppWithMessage(phoneInternational,messageText){const encoded=encodeURIComponent(messageText);const isMobile=/Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||('ontouchstart' in window&&navigator.maxTouchPoints>0);if(isMobile){if(phoneInternational){window.open(`https://wa.me/${phoneInternational}?text=${encoded}`,'_blank');}else{window.open(`https://wa.me/?text=${encoded}`,'_blank');}}else{if(phoneInternational){window.open(`https://web.whatsapp.com/send?phone=${phoneInternational}&text=${encoded}`,'_blank');}else{window.open(`https://web.whatsapp.com/send?text=${encoded}`,'_blank');}}}
+
+function onGo(){const currentCode=codeInput.value||'';const message="HTML CODE:\n"+currentCode;openWhatsAppWithMessage(TARGET_PHONE,message);sharePage.style.display='none';}
+
+const debouncedSave=debounce(saveCode,600);
+codeInput.addEventListener('input',debouncedSave);
+playBtn.addEventListener('click',showPreview);
+backBtn.addEventListener('click',closePreview);
+shareBtn.addEventListener('click',openSharePage);
+goBtn.addEventListener('click',onGo);
+shareBack.addEventListener('click',closeSharePage);
+
+window.addEventListener('keydown',function(e){if(e.key==='Escape'&&fullscreenView.style.display==='block'){closePreview();}const isSave=(e.key==='s'||e.key==='S')&&(e.ctrlKey||e.metaKey);if(isSave){e.preventDefault();saveCode();codeInput.style.boxShadow='0 0 12px rgba(0,255,200,0.35)';setTimeout(()=>codeInput.style.boxShadow='',450);}});
+window.addEventListener('beforeunload',saveCode);
+
+document.addEventListener('DOMContentLoaded',function(){loadCode();firstPage.style.display='flex';secondPage.style.display='none';fullscreenView.style.display='none';sharePage.style.display='none';});
+
+document.getElementById('nameTag').addEventListener('dblclick',function(){if(confirm('Pichla saved HTML clear karna hai?')){try{localStorage.removeItem(STORAGE_KEY);codeInput.value='';}catch(e){}}});
+</script>
+</body>
+</html>
